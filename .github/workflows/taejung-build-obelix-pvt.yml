@@ -99,6 +99,14 @@ jobs:
         run: |
           pip install -U pip
           pip install -r requirements.txt
+      - name: ARM 컴파일러를 PATH에 올리기 (SDK 헤더 생성과 앱 빌드에 필요)
+        run: |
+          # 도커 이미지 안의 PebbleOS 툴체인 위치를 찾아 PATH와 CROSS_COMPILE에 넣는다
+          gcc_path="$(ls /opt/pebbleos-sdk/*/bin/*-gcc 2>/dev/null | head -1)"
+          test -n "$gcc_path"
+          echo "$(dirname "$gcc_path")" >> "$GITHUB_PATH"
+          echo "CROSS_COMPILE=${gcc_path%gcc}" >> "$GITHUB_ENV"
+          echo "툴체인: $gcc_path"
       - name: SDK 만들기 (Pebble Time 2 = emery 플랫폼, 에뮬레이터 포함)
         run: pbl sdk "$(git describe --tags)-gyro" --board qemu_emery --tarball
       - name: SDK에 자이로 API가 들어갔는지 확인
