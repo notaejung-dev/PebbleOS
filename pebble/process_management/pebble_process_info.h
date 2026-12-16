@@ -192,7 +192,7 @@ typedef enum {
 // sdk.major:0x5 .minor:0x74 -- Add the pressure service (rev 117)
 
 #define PROCESS_INFO_CURRENT_SDK_VERSION_MAJOR 0x5
-#define PROCESS_INFO_CURRENT_SDK_VERSION_MINOR 0x74
+#define PROCESS_INFO_CURRENT_SDK_VERSION_MINOR 0x75
 
 // The first SDK to ship with 2.x APIs
 #define PROCESS_INFO_FIRST_2X_SDK_VERSION_MAJOR 0x4

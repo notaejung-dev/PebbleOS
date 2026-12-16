@@ -76,3 +76,51 @@ jobs:
         with:
           name: firmware-obelix_pvt
           path: merged
+
+  # 이 펌웨어에 맞는 SDK를 만들고, 그 SDK로 자이로 시험 앱을 빌드한다
+  sdk:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/coredevices/pebbleos-docker:v18   # 펌웨어와 같은 빌드 환경
+    steps:
+      - name: 작업 폴더를 git 안전 목록에 추가
+        run: git config --system --add safe.directory "${GITHUB_WORKSPACE}"
+      - name: 소스 받기
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 태그 받기
+        run: |
+          git fetch --tags --force
+          git fetch --tags --force https://github.com/coredevices/pebbleos || true
+      - name: 서브모듈 받기
+        run: git submodule update --init --depth 1 --jobs 8
+      - name: 파이썬 의존성 설치
+        run: |
+          pip install -U pip
+          pip install -r requirements.txt
+      - name: SDK 만들기 (Pebble Time 2 = emery 플랫폼, 에뮬레이터 포함)
+        run: pbl sdk "$(git describe --tags)-gyro" --board qemu_emery --tarball
+      - name: SDK에 자이로 API가 들어갔는지 확인
+        run: |
+          # 앱용 헤더에 자이로 함수 선언이 있어야 한다
+          grep -rn "gyro_data_service_subscribe\|GyroData" build-sdk/sdk-core/pebble/*/include/pebble.h | head
+          grep -q "gyro_data_service_subscribe" build-sdk/sdk-core/pebble/*/include/pebble.h
+      - name: 자이로 시험 앱 빌드 (위에서 만든 SDK로)
+        run: |
+          export PEBBLE_SDK="${GITHUB_WORKSPACE}/build-sdk/sdk-core/pebble"
+          cmake -S taejung/gyro-test -B build-app -G Ninja
+          cmake --build build-app
+          mkdir app-out
+          find build-app -maxdepth 1 -name "*.pbw" -exec cp {} app-out/ \;
+          ls -la app-out
+      - name: SDK 올리기
+        uses: actions/upload-artifact@v7
+        with:
+          name: sdk-core-gyro
+          path: build-sdk/sdk-core.tar.gz
+      - name: 시험 앱 올리기
+        uses: actions/upload-artifact@v7
+        with:
+          name: gyro-test-app
+          path: app-out

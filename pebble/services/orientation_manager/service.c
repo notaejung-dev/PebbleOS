@@ -9,6 +9,7 @@
 #include <pebble/services/accel_manager.h>
 #include <pebble/services/compositor/compositor_private.h>
 #include <pebble/services/ecompass.h>
+#include <pebble/services/gyro_manager.h>
 #include <pebble/services/orientation_manager.h>
 #include <process_management/process_manager.h>
 #include <shell/prefs.h>
@@ -22,6 +23,7 @@ void prv_change_orientation(bool rotated) {
   compositor_app_framebuffer_mirror_invalidate();
   input_buttons_set_rotated(rotated);
   accel_manager_set_rotated(rotated);
+  gyro_manager_set_rotated(rotated);
 #ifdef CONFIG_SENSOR_MAG
   ecompass_set_rotated(rotated);
 #endif

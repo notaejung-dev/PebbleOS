@@ -2,7 +2,7 @@
   "_notes": [ "You need to increase the revision for each change of this file AND",
               "increase PROCESS_INFO_CURRENT_SDK_VERSION_MINOR in pebble_process_info.h"
             ],
-  "revision" : "117",
+  "revision" : "118",
   "version" : "2.0",
   "files": [
     "pebble/applib/status.h",
@@ -44,6 +44,7 @@
     "pebble/applib/notification_service.h",
     "pebble/applib/platform.h",
     "pebble/applib/pressure_service.h",
+    "pebble/applib/gyro_service.h",
     "pebble/applib/tick_timer_service.h",
     "pebble/applib/touch_service.h",
     "pebble/include/pebble/services/touch/touch_event.h",
@@ -549,6 +550,41 @@
                   "type": "function",
                   "name": "pressure_service_peek",
                   "addedRevision": "117"
+                }
+              ]
+            }, {
+              "type": "group",
+              "name": "GyroscopeService",
+              "appOnly": true,
+              "exports": [
+                {
+                  "type": "type",
+                  "name": "GyroData",
+                  "addedRevision": "118"
+                }, {
+                  "type": "type",
+                  "name": "GyroSamplingRate",
+                  "addedRevision": "118"
+                }, {
+                  "type": "type",
+                  "name": "GyroDataHandler",
+                  "addedRevision": "118"
+                }, {
+                  "type": "function",
+                  "name": "gyro_data_service_subscribe",
+                  "addedRevision": "118"
+                }, {
+                  "type": "function",
+                  "name": "gyro_data_service_unsubscribe",
+                  "addedRevision": "118"
+                }, {
+                  "type": "function",
+                  "name": "gyro_service_set_sampling_rate",
+                  "addedRevision": "118"
+                }, {
+                  "type": "function",
+                  "name": "gyro_service_peek",
+                  "addedRevision": "118"
                 }
               ]
             }, {

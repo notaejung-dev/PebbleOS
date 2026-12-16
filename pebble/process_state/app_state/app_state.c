@@ -67,6 +67,8 @@ typedef struct {
 
   AccelServiceState accel_state;
 
+  GyroServiceState gyro_state;
+
   CompassServiceConfig *compass_config;
 
   PluginServiceState plugin_service_state;
@@ -309,6 +311,8 @@ PBL_NOINLINE void app_state_init(void) {
 
   accel_service_state_init(app_state_get_accel_state());
 
+  gyro_service_state_init(app_state_get_gyro_state());
+
   plugin_service_state_init(app_state_get_plugin_service());
 
   battery_state_service_state_init(app_state_get_battery_state_service_state());
@@ -419,6 +423,11 @@ void *app_state_get_user_data(void) {
 
 AccelServiceState *app_state_get_accel_state(void) {
   return &s_app_state_ptr->accel_state;
+}
+
+// 앱의 자이로 구독 상태
+GyroServiceState *app_state_get_gyro_state(void) {
+  return &s_app_state_ptr->gyro_state;
 }
 
 CompassServiceConfig **app_state_get_compass_config(void) {

@@ -22,6 +22,7 @@
 
 #include <applib/accel_service_private.h>
 #include <applib/app_logging.h>
+#include <applib/gyro_service.h>
 #include <applib/platform.h>
 #include <applib/ui/dialogs/dialog.h>
 #include <applib/ui/dialogs/expandable_dialog.h>
@@ -613,6 +614,7 @@ void process_manager_process_cleanup(PebbleTask task) {
   // Shutdown services that may be running. Do this before we destroy the task and clear the queue
   // just in case other services are still in flight.
   accel_service_cleanup_task_session(task);
+  gyro_service_cleanup_task_session(task);
   animation_service_cleanup(task);
   persist_service_client_close(&context->app_md->uuid);
   event_reset_from_process_queue(task);

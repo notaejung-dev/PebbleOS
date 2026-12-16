@@ -1,0 +1,22 @@
+{
+  "name": "gyro-test",
+  "author": "notaejung-dev",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Gyro Test",
+    "uuid": "d8c79253-632f-49e0-8426-bd1011de40b2",
+    "sdkVersion": "3",
+    "enableMultiJS": false,
+    "targetPlatforms": ["emery"],
+    "watchapp": {
+      "watchface": false
+    },
+    "messageKeys": [],
+    "resources": {
+      "media": []
+    }
+  }
+}
