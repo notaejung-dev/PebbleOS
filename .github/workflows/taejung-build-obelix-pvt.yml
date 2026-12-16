@@ -67,7 +67,7 @@ jobs:
         run: |
           version=$(ls slot0/normal_obelix_pvt_*_slot0.pbz | sed -E "s/^.*normal_obelix_pvt_//; s/_slot0\.pbz$//")
           mkdir merged
-          python3 pebble/tools/merge_pbz.py \
+          python3 tools/merge_pbz.py \
             --slot0-pbz "slot0/normal_obelix_pvt_${version}_slot0.pbz" \
             --slot1-pbz "slot1/normal_obelix_pvt_${version}_slot1.pbz" \
             --output "merged/normal_obelix_pvt_${version}.pbz"
