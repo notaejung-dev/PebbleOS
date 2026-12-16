@@ -39,7 +39,10 @@ jobs:
       - name: .pbz 묶기
         run: pbl bundle
       - name: 켜진 기능 목록 저장 (심박·음성 확인용)
-        run: grep -E "^CONFIG_(SERVICE_HRM|HRM_BACKEND|SENSOR_PPG|SERVICE_VOICE|SPEEX|MIC|SENSING|SENSOR_IMU|LSM6DSO)" build/.config > build/features.txt || true
+        run: |
+          # 심박·음성·센서 관련 설정을 파일과 로그 양쪽에 남긴다
+          grep -E "^CONFIG_(SERVICE_HRM|HRM_|SENSOR_PPG|SERVICE_VOICE|SPEEX|MIC|SERVICE_MIC|SENSING|SENSOR_IMU|SENSOR_GYRO|.*LSM6DSO)" build/.config | tee build/features.txt || true
+          grep -E "^# CONFIG_(SERVICE_HRM|HRM_|SERVICE_VOICE|SENSING|.*LSM6DSO).* is not set" build/.config || true
       - name: 결과 올리기
         uses: actions/upload-artifact@v7
         with:
