@@ -11,7 +11,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/coredevices/pebbleos-docker:v21   # 공식 CI와 같은 빌드 환경
+      image: ghcr.io/coredevices/pebbleos-docker:v18   # 공식 CI와 같은 빌드 환경
     strategy:
       matrix:
         slot: [0, 1]
