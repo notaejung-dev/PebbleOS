@@ -1,0 +1,75 @@
+# 태정님 fork 전용: obelix@pvt 펌웨어만 빌드해서 .pbz를 만든다 (공식 build-firmware.yml에서 줄임)
+name: Build obelix_pvt (taejung)
+
+on:
+  workflow_dispatch:        # 손으로 실행
+  push:
+    branches: ['taejung/**'] # 내 작업 브랜치에 올릴 때만 실행 (공식 main 워크플로는 안 건드림)
+
+jobs:
+  # 슬롯 0, 1 두 벌을 따로 빌드 (obelix는 펌웨어 슬롯이 2개)
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/coredevices/pebbleos-docker:v21   # 공식 CI와 같은 빌드 환경
+    strategy:
+      matrix:
+        slot: [0, 1]
+    steps:
+      - name: 작업 폴더를 git 안전 목록에 추가
+        run: git config --system --add safe.directory "${GITHUB_WORKSPACE}"
+      - name: 소스 받기 (버전 문자열용 전체 기록 포함)
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: 태그 받기 (fork에 태그가 없으면 공식 저장소에서)
+        run: |
+          git fetch --tags --force
+          git fetch --tags --force https://github.com/coredevices/pebbleos || true
+      - name: 서브모듈 받기 (nonfree 심박 라이브러리 포함)
+        run: git submodule update --init --depth 1 --jobs 8
+      - name: 파이썬 의존성 설치
+        run: |
+          pip install -U pip
+          pip install -r requirements.txt
+      - name: 설정 (공식 릴리스와 같은 옵션)
+        run: pbl configure --board 'obelix@pvt' -DCONFIG_FIRMWARE_SLOT=${{ matrix.slot }} -DCONFIG_RELEASE=y
+      - name: 빌드
+        run: pbl build
+      - name: .pbz 묶기
+        run: pbl bundle
+      - name: 켜진 기능 목록 저장 (심박·음성 확인용)
+        run: grep -E "^CONFIG_(SERVICE_HRM|HRM_BACKEND|SENSOR_PPG|SERVICE_VOICE|SPEEX|MIC|SENSING|SENSOR_IMU|LSM6DSO)" build/.config > build/features.txt || true
+      - name: 결과 올리기
+        uses: actions/upload-artifact@v7
+        with:
+          name: slot${{ matrix.slot }}
+          path: |
+            build/normal_obelix_pvt_*.pbz
+            build/log.dict.json
+            build/.config
+            build/features.txt
+          include-hidden-files: true
+
+  # 슬롯 0, 1을 하나의 .pbz로 합친다 (공식 merge-firmware와 같은 방법)
+  merge:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: slot*
+      - name: 두 슬롯 합치기
+        run: |
+          version=$(ls slot0/normal_obelix_pvt_*_slot0.pbz | sed -E "s/^.*normal_obelix_pvt_//; s/_slot0\.pbz$//")
+          mkdir merged
+          python3 pebble/tools/merge_pbz.py \
+            --slot0-pbz "slot0/normal_obelix_pvt_${version}_slot0.pbz" \
+            --slot1-pbz "slot1/normal_obelix_pvt_${version}_slot1.pbz" \
+            --output "merged/normal_obelix_pvt_${version}.pbz"
+          cp slot0/features.txt merged/ || true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware-obelix_pvt
+          path: merged
